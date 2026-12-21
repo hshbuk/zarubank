@@ -199,13 +199,22 @@
 
         <!-- Source: F-Droid -->
         <div id="src-fdroid" class="hidden">
-          <label>שם החבילה (Package Name) או קישור ל-F-Droid</label>
-          <input id="fdPkgInput" dir="ltr" placeholder="למשל: net.sourceforge.opencamera" />
           <label>מאגר מקור</label>
-          <select id="fdRepoSelect">
+          <select id="fdRepoSelect" onchange="toggleCustomFdroidUrl()">
             <option value="https://f-droid.org/repo">F-Droid הרשמי (https://f-droid.org/repo)</option>
             <option value="https://apt.izzysoft.de/fdroid/repo">IzzyOnDroid (https://apt.izzysoft.de/fdroid/repo)</option>
+            <option value="custom">מאגר F-Droid אחר (הזנת כתובת ידנית)</option>
           </select>
+          <div id="fdCustomUrlWrap" class="hidden">
+            <label>כתובת מאגר ה-F-Droid (למשל https://imnoammm.github.io/kav-fdroid/repo)</label>
+            <div style="display:flex; gap:8px;">
+              <input id="fdCustomUrlInput" dir="ltr" placeholder="https://example.github.io/my-fdroid/repo" />
+              <button class="btn btn-sec" style="white-space:nowrap;" onclick="previewFdroidRepo()">🔍 טען אפליקציות</button>
+            </div>
+            <div id="fdPreviewBox" class="muted" style="margin-top:8px;"></div>
+          </div>
+          <label>שם החבילה (Package Name) או קישור לאפליקציה ב-F-Droid</label>
+          <input id="fdPkgInput" dir="ltr" placeholder="למשל: net.sourceforge.opencamera" />
         </div>
 
         <!-- Source: Custom APK -->
@@ -452,6 +461,42 @@
       saveLocalOnly();
     }
 
+    function toggleCustomFdroidUrl() {
+      const isCustom = document.getElementById('fdRepoSelect').value === 'custom';
+      document.getElementById('fdCustomUrlWrap').classList.toggle('hidden', !isCustom);
+    }
+
+    async function previewFdroidRepo() {
+      const repoUrl = document.getElementById('fdCustomUrlInput').value.trim();
+      if (!repoUrl) return toast('הזן כתובת מאגר F-Droid קודם', true);
+      const box = document.getElementById('fdPreviewBox');
+      box.textContent = 'טוען רשימת אפליקציות מהמאגר...';
+      const r = await apiFetch('/api/preview/fdroid', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ repo_url: repoUrl })
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        box.textContent = '❌ ' + (d.error || 'שגיאה');
+        return;
+      }
+      if (!d.apps.length) {
+        box.textContent = 'לא נמצאו אפליקציות במאגר.';
+        return;
+      }
+      box.innerHTML = 'בחר אפליקציה מהמאגר:<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' +
+        d.apps.map(a => `<button type="button" class="btn btn-sm btn-sec" onclick="pickFdroidApp('${escapeHtml(a.packageName)}','${escapeHtml(a.name)}','${escapeHtml(a.summary)}')">${escapeHtml(a.name)} (${escapeHtml(a.packageName)})</button>`).join('') +
+        '</div>';
+    }
+
+    function pickFdroidApp(pkg, name, summary) {
+      document.getElementById('fdPkgInput').value = pkg;
+      if (!document.getElementById('appNameInput').value) document.getElementById('appNameInput').value = name;
+      if (!document.getElementById('appSummaryInput').value) document.getElementById('appSummaryInput').value = summary.slice(0, 80);
+      toast('נבחרה האפליקציה ' + name);
+    }
+
     async function previewGitHub() {
       const val = document.getElementById('ghRepoInput').value.trim();
       if (!val) return toast('הזן כתובת GitHub קודם', true);
@@ -535,8 +580,14 @@
         const m = pkg.match(/packages\/([A-Za-z0-9._]+)/);
         if (m) pkg = m[1];
         if (!pkg) return toast('יש להזין Package Name תקין', true);
+        let fdUrl = document.getElementById('fdRepoSelect').value;
+        if (fdUrl === 'custom') {
+          fdUrl = document.getElementById('fdCustomUrlInput').value.trim();
+          if (!fdUrl) return toast('יש להזין כתובת מאגר F-Droid מותאם', true);
+          if (!/^https?:\/\//i.test(fdUrl)) fdUrl = 'https://' + fdUrl;
+        }
         entry.package_name = pkg;
-        entry.fdroid_repo_url = document.getElementById('fdRepoSelect').value;
+        entry.fdroid_repo_url = fdUrl.replace(/\/$/, '');
       } else if (currentSource === 'custom') {
         const asset = document.getElementById('customAssetInput').value.trim();
         if (!asset) return toast('יש להעלות קובץ APK או להזין שם קובץ ב-Release', true);

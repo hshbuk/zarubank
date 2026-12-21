@@ -27,6 +27,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
+import zipfile
+import io
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -410,6 +412,48 @@ class AdminHandler(BaseHTTPRequestHandler):
                 body = self.read_json_body()
                 write_env_key("GITHUB_TOKEN", str(body.get("token", "")).strip())
                 self.send_json({"ok": True})
+                return
+
+            if parsed.path == "/api/preview/fdroid":
+                body = self.read_json_body()
+                repo_url = body.get("repo_url", "").strip().rstrip("/")
+                if not repo_url:
+                    self.send_json({"ok": False, "error": "יש להזין כתובת מאגר"}, status=400)
+                    return
+                if not re.match(r"^https?://", repo_url, re.I):
+                    repo_url = "https://" + repo_url
+
+                idx = None
+                req_headers = {"User-Agent": "FilteredFDroidAdminUI/1.0"}
+                for suffix in ("/index-v1.json", "/index-v1.jar"):
+                    try:
+                        req = urllib.request.Request(repo_url + suffix, headers=req_headers)
+                        with urllib.request.urlopen(req, timeout=45) as resp:
+                            raw = resp.read()
+                            if suffix.endswith(".json"):
+                                idx = json.loads(raw.decode("utf-8"))
+                            else:
+                                with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                                    idx = json.loads(zf.read("index-v1.json").decode("utf-8"))
+                            break
+                    except Exception:
+                        continue
+
+                if not idx:
+                    self.send_json({"ok": False, "error": f"לא הצלחתי לקרוא אינדקס F-Droid מ-{repo_url}"}, status=400)
+                    return
+
+                apps_out = []
+                for a in idx.get("apps", [])[:60]:
+                    pkg = a.get("packageName", "")
+                    loc = a.get("localized", {})
+                    best = loc.get("he") or loc.get("iw") or loc.get("en-US") or next(iter(loc.values()), {})
+                    apps_out.append({
+                        "packageName": pkg,
+                        "name": best.get("name") or a.get("name") or pkg,
+                        "summary": best.get("summary") or a.get("summary") or "",
+                    })
+                self.send_json({"ok": True, "repo_url": repo_url, "apps": apps_out})
                 return
 
             if parsed.path == "/api/preview/github":
