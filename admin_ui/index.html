@@ -152,6 +152,7 @@
     <div class="header-actions">
       <button class="btn btn-sec" onclick="saveLocalOnly()">💾 שמור מקומית</button>
       <button class="btn btn-ok" id="publishBtn" onclick="publishToGitHub()">🚀 שמור ופרסם לחנות</button>
+      <button class="btn btn-danger" onclick="logout()">🚪 התנתק</button>
     </div>
   </header>
 
@@ -295,6 +296,23 @@
       </div>
 
       <div class="panel">
+        <h2 style="margin-top:0; font-size:18px;">🔐 שינוי סיסמת כניסה לממשק</h2>
+        <div class="row">
+          <div>
+            <label>סיסמה נוכחית</label>
+            <input id="curPwdInput" type="password" dir="ltr" />
+          </div>
+          <div>
+            <label>סיסמה חדשה (לפחות 10 תווים)</label>
+            <input id="newPwdInput" type="password" dir="ltr" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-sec" onclick="changePassword()">עדכן סיסמה</button>
+        </div>
+      </div>
+
+      <div class="panel">
         <h2 style="margin-top:0; font-size:18px;">🔐 יצירת מפתח חתימה חדש ל-F-Droid (חד-פעמי)</h2>
         <p class="muted">יוצר מפתח PKCS12 חדש ומציג את 4 ה-Secrets שיש להדביק ב-GitHub תחת <strong>Settings → Secrets and variables → Actions</strong>. המפתח לא נשמר בדיסק כדי לחסוך מקום ולשמור על אבטחה.</p>
         <button class="btn btn-sec" onclick="generateNewKeystore()">✨ צור מפתח חתימה חדש</button>
@@ -306,8 +324,44 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    let state = { config: { repo: {}, apps: [] }, has_token: false, token_preview: '' };
+    let state = { config: { repo: {}, apps: [] }, has_token: false, token_preview: '', csrf_token: '' };
     let currentSource = 'github';
+
+    async function apiFetch(url, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      if ((options.method || 'GET').toUpperCase() === 'POST' && state.csrf_token) {
+        headers['X-CSRF-Token'] = state.csrf_token;
+      }
+      const r = await fetch(url, Object.assign({}, options, { headers }));
+      if (r.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
+      return r;
+    }
+
+    async function logout() {
+      await apiFetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    async function changePassword() {
+      const current_password = document.getElementById('curPwdInput').value;
+      const new_password = document.getElementById('newPwdInput').value;
+      const r = await apiFetch('/api/change-password', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ current_password, new_password })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('curPwdInput').value = '';
+        document.getElementById('newPwdInput').value = '';
+        toast('✅ ' + d.message);
+      } else {
+        toast('❌ ' + d.error, true);
+      }
+    }
 
     function toast(msg, isError = false) {
       const el = document.getElementById('toast');
@@ -333,7 +387,7 @@
     }
 
     async function loadState() {
-      const r = await fetch('/api/config');
+      const r = await apiFetch('/api/config');
       state = await r.json();
       render();
     }
@@ -403,7 +457,7 @@
       if (!val) return toast('הזן כתובת GitHub קודם', true);
       const box = document.getElementById('ghPreviewBox');
       box.textContent = 'בודק ב-GitHub...';
-      const r = await fetch('/api/preview/github', {
+      const r = await apiFetch('/api/preview/github', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ github_repo: val })
@@ -430,7 +484,7 @@
       btn.disabled = true;
       status.textContent = `מעלה את ${file.name} ישירות ל-GitHub Releases...`;
       try {
-        const r = await fetch('/api/upload-apk', {
+        const r = await apiFetch('/api/upload-apk', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/octet-stream',
@@ -513,7 +567,7 @@
     }
 
     async function saveLocalOnly() {
-      const r = await fetch('/api/config', {
+      const r = await apiFetch('/api/config', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ config: state.config })
@@ -527,7 +581,7 @@
       const btn = document.getElementById('publishBtn');
       btn.disabled = true;
       try {
-        const r = await fetch('/api/publish', {
+        const r = await apiFetch('/api/publish', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ config: state.config })
@@ -547,7 +601,7 @@
     async function saveTokenBtn() {
       const tok = document.getElementById('ghTokenInput').value.trim();
       if (!tok) return toast('הזן Token', true);
-      const r = await fetch('/api/token', {
+      const r = await apiFetch('/api/token', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ token: tok })
@@ -563,7 +617,7 @@
     async function loadWorkflowStatus() {
       const el = document.getElementById('workflowRuns');
       el.textContent = 'בודק סטטוס ב-GitHub...';
-      const r = await fetch('/api/workflow-status');
+      const r = await apiFetch('/api/workflow-status');
       const d = await r.json();
       if (!d.ok) {
         el.innerHTML = `<div class="muted">לא ניתן לטעון סטטוס עדיין (ודא שהקוד כבר נדחף ל-GitHub).</div>`;
@@ -591,7 +645,7 @@
     async function generateNewKeystore() {
       const box = document.getElementById('keystoreOutput');
       box.textContent = 'מייצר מפתח RSA 4096-bit...';
-      const r = await fetch('/api/generate-keystore', {
+      const r = await apiFetch('/api/generate-keystore', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ cn: state.config.repo.name || 'FilteredAppStore' })
