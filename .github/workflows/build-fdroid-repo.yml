@@ -1,0 +1,67 @@
+name: Build and Deploy Filtered F-Droid Repo
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'apps.json'
+      - 'scripts/build_repo.py'
+      - '.github/workflows/build-fdroid-repo.yml'
+  workflow_dispatch:
+  schedule:
+    # Auto-check for open-source app updates every day at 03:00 UTC
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "fdroid-pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install F-Droid server and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fdroidserver \
+            apksigner \
+            openjdk-17-jre-headless \
+            python3-requests \
+            python3-yaml \
+            python3-pil \
+            androguard || sudo apt-get install -y --no-install-recommends fdroidserver apksigner openjdk-17-jre-headless python3-requests python3-yaml python3-pil
+          pip3 install --break-system-packages requests pyyaml Pillow || true
+
+      - name: Build and sign F-Droid repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+        run: |
+          python3 scripts/build_repo.py
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

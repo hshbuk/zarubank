@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ניהול חנות אפליקציות מסוננת</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .container { max-width: 1050px; margin: 0 auto; padding: 24px 18px 60px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--card); color: var(--text); border-color: var(--border); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .btn {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sec { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-danger { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; margin-top: 12px; }
+    input, textarea, select {
+      width: 100%;
+      background: #020617;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input[dir="ltr"], .ltr { direction: ltr; text-align: left; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .app-list { display: flex; flex-direction: column; gap: 12px; }
+    .app-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .app-item.disabled { opacity: 0.55; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .badge-github { background: #1d4ed8; color: #dbeafe; }
+    .badge-fdroid { background: #15803d; color: #dcfce7; }
+    .badge-custom { background: #7e22ce; color: #f3e8ff; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      display: none;
+      max-width: 420px;
+      z-index: 100;
+    }
+    .secret-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+    }
+    .status-pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .st-success { background: rgba(34,197,94,.2); color: #86efac; }
+    .st-failure { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .st-progress { background: rgba(245,158,11,.2); color: #fde68a; }
+    .hidden { display: none !important; }
+    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🛡️ ניהול חנות אפליקציות מסוננת (F-Droid בענן)</h1>
+      <div class="muted" id="repoUrlDisplay">טוען הגדרות...</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sec" onclick="saveLocalOnly()">💾 שמור מקומית</button>
+      <button class="btn btn-ok" id="publishBtn" onclick="publishToGitHub()">🚀 שמור ופרסם לחנות</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="apps" onclick="switchTab('apps')">📱 אפליקציות בחנות</button>
+      <button class="tab" data-tab="add" onclick="switchTab('add')">➕ הוסף אפליקציה</button>
+      <button class="tab" data-tab="status" onclick="switchTab('status')">☁️ סטטוס בנייה בענן</button>
+      <button class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ הגדרות ומפתח חתימה</button>
+    </div>
+
+    <!-- TAB: APPS LIST -->
+    <div id="tab-apps" class="tab-view">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2 style="margin:0; font-size:18px;">רשימת אפליקציות (<span id="appsCount">0</span>)</h2>
+          <button class="btn btn-sm" onclick="switchTab('add')">➕ הוסף חדשה</button>
+        </div>
+        <div id="appsList" class="app-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB: ADD APP -->
+    <div id="tab-add" class="tab-view hidden">
+      <div class="panel">
+        <h2 style="margin-top:0; font-size:18px;">הוספת אפליקציה חדשה לחנות</h2>
+        <div class="subtabs">
+          <button class="btn btn-sm" id="src-btn-github" onclick="setSourceTab('github')">🐙 קישור GitHub</button>
+          <button class="btn btn-sm btn-sec" id="src-btn-fdroid" onclick="setSourceTab('fdroid')">📦 F-Droid / IzzyOnDroid</button>
+          <button class="btn btn-sm btn-sec" id="src-btn-custom" onclick="setSourceTab('custom')">📁 העלאת קובץ APK ייחודי</button>
+        </div>
+
+        <!-- Source: GitHub -->
+        <div id="src-github">
+          <label>כתובת הריפו ב-GitHub (למשל https://github.com/TeamNewPipe/NewPipe)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="ghRepoInput" dir="ltr" placeholder="owner/repo או קישור מלא" />
+            <button class="btn btn-sec" style="white-space:nowrap;" onclick="previewGitHub()">🔍 בדוק ריפו</button>
+          </div>
+          <div id="ghPreviewBox" class="muted" style="margin-top:8px;"></div>
+          <label>סינון שם קובץ APK (אופציונלי, Regex — ברירת מחדל לוקח universal/arm64 אוטומטית)</label>
+          <input id="ghRegexInput" dir="ltr" value=".*\.apk$" />
+        </div>
+
+        <!-- Source: F-Droid -->
+        <div id="src-fdroid" class="hidden">
+          <label>שם החבילה (Package Name) או קישור ל-F-Droid</label>
+          <input id="fdPkgInput" dir="ltr" placeholder="למשל: net.sourceforge.opencamera" />
+          <label>מאגר מקור</label>
+          <select id="fdRepoSelect">
+            <option value="https://f-droid.org/repo">F-Droid הרשמי (https://f-droid.org/repo)</option>
+            <option value="https://apt.izzysoft.de/fdroid/repo">IzzyOnDroid (https://apt.izzysoft.de/fdroid/repo)</option>
+          </select>
+        </div>
+
+        <!-- Source: Custom APK -->
+        <div id="src-custom" class="hidden">
+          <label>בחר קובץ APK מהמחשב (יועלה ישירות ל-GitHub Releases — אח"כ תוכל למחוק אותו מהמחשב!)</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="file" id="apkFileInput" accept=".apk" />
+            <button class="btn" id="uploadApkBtn" style="white-space:nowrap;" onclick="uploadCustomApk()">⬆️ העלה ל-GitHub</button>
+          </div>
+          <div id="uploadStatus" class="muted" style="margin-top:8px;"></div>
+          <label>שם הקובץ ב-GitHub Release (מתמלא אוטומטית אחרי ההעלאה)</label>
+          <input id="customAssetInput" dir="ltr" placeholder="my-app.apk" />
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;" />
+        <div class="row">
+          <div>
+            <label>שם האפליקציה בחנות (עברית או אנגלית)</label>
+            <input id="appNameInput" placeholder="למשל: נגן מוסיקה כשר" />
+          </div>
+          <div>
+            <label>קטגוריות (מופרדות בפסיק)</label>
+            <input id="appCatsInput" value="כלים" />
+          </div>
+        </div>
+        <label>תיאור קצר (עד 80 תווים)</label>
+        <input id="appSummaryInput" placeholder="תיאור קצר שיופיע מתחת לשם האפליקציה" />
+        <label>תיאור מלא (אופציונלי)</label>
+        <textarea id="appDescInput" rows="3" placeholder="פירוט מלא על האפליקציה..."></textarea>
+
+        <div style="margin-top:18px;">
+          <button class="btn btn-ok" onclick="addAppToList()">✅ הוסף אפליקציה לרשימה</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CLOUD STATUS -->
+    <div id="tab-status" class="tab-view hidden">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0; font-size:18px;">סטטוס בניית החנות ב-GitHub Actions</h2>
+          <button class="btn btn-sec btn-sm" onclick="loadWorkflowStatus()">🔄 רענן</button>
+        </div>
+        <p class="muted">בכל פעם שתלחץ "שמור ופרסם לחנות" (וגם אוטומטית כל לילה), GitHub בונה את מאגר ה-F-Droid ומפרסם אותו.</p>
+        <div id="workflowRuns" style="margin-top:14px;">טוען...</div>
+      </div>
+    </div>
+
+    <!-- TAB: SETTINGS & KEYSTORE -->
+    <div id="tab-settings" class="tab-view hidden">
+      <div class="panel">
+        <h2 style="margin-top:0; font-size:18px;">הגדרות החנות ו-GitHub</h2>
+        <div class="row">
+          <div>
+            <label>שם החנות</label>
+            <input id="cfgRepoName" />
+          </div>
+          <div>
+            <label>ריפו ב-GitHub (owner/repo)</label>
+            <input id="cfgGhRepo" dir="ltr" />
+          </div>
+        </div>
+        <label>תיאור החנות</label>
+        <input id="cfgRepoDesc" />
+        <div class="row">
+          <div>
+            <label>כתובת המאגר (GitHub Pages)</label>
+            <input id="cfgRepoUrl" dir="ltr" />
+          </div>
+          <div>
+            <label>ענף (Branch)</label>
+            <input id="cfgBranch" dir="ltr" />
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn" onclick="saveRepoSettings()">💾 שמור הגדרות חנות</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top:0; font-size:18px;">🔑 GitHub Personal Access Token (נשמר רק במחשב שלך)</h2>
+        <p class="muted">דרוש כדי שהממשק יוכל להעלות קבצי APK ל-GitHub Releases ולפרסם שינויים ב-<code>apps.json</code>. הקובץ <code>.env.local</code> מוחרג מ-Git ולא עולה לענן.</p>
+        <div class="muted" id="tokenStatus"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input id="ghTokenInput" type="password" dir="ltr" placeholder="ghp_... או github_pat_..." />
+          <button class="btn" style="white-space:nowrap;" onclick="saveTokenBtn()">שמור Token</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top:0; font-size:18px;">🔐 יצירת מפתח חתימה חדש ל-F-Droid (חד-פעמי)</h2>
+        <p class="muted">יוצר מפתח PKCS12 חדש ומציג את 4 ה-Secrets שיש להדביק ב-GitHub תחת <strong>Settings → Secrets and variables → Actions</strong>. המפתח לא נשמר בדיסק כדי לחסוך מקום ולשמור על אבטחה.</p>
+        <button class="btn btn-sec" onclick="generateNewKeystore()">✨ צור מפתח חתימה חדש</button>
+        <div id="keystoreOutput" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let state = { config: { repo: {}, apps: [] }, has_token: false, token_preview: '' };
+    let currentSource = 'github';
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isError ? 'var(--err)' : 'var(--accent)';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== 'tab-' + name));
+      if (name === 'status') loadWorkflowStatus();
+    }
+
+    function setSourceTab(src) {
+      currentSource = src;
+      ['github', 'fdroid', 'custom'].forEach(s => {
+        document.getElementById('src-' + s).classList.toggle('hidden', s !== src);
+        document.getElementById('src-btn-' + s).className = s === src ? 'btn btn-sm' : 'btn btn-sm btn-sec';
+      });
+    }
+
+    async function loadState() {
+      const r = await fetch('/api/config');
+      state = await r.json();
+      render();
+    }
+
+    function render() {
+      const repo = state.config.repo || {};
+      document.getElementById('repoUrlDisplay').textContent = `${repo.name || ''} · ${repo.repo_url || ''}`;
+      document.getElementById('cfgRepoName').value = repo.name || '';
+      document.getElementById('cfgRepoDesc').value = repo.description || '';
+      document.getElementById('cfgGhRepo').value = repo.github_repo || '';
+      document.getElementById('cfgRepoUrl').value = repo.repo_url || '';
+      document.getElementById('cfgBranch').value = repo.branch || 'main';
+      document.getElementById('tokenStatus').textContent = state.has_token
+        ? `✅ מוגדר Token פעיל (${state.token_preview})`
+        : '⚠️ עדיין לא הוגדר Token';
+
+      const apps = state.config.apps || [];
+      document.getElementById('appsCount').textContent = apps.length;
+      const list = document.getElementById('appsList');
+      if (!apps.length) {
+        list.innerHTML = '<div class="muted">אין עדיין אפליקציות. לחץ "הוסף אפליקציה" כדי להתחיל.</div>';
+        return;
+      }
+
+      list.innerHTML = apps.map((a, idx) => {
+        const badgeClass = a.source === 'github' ? 'badge-github' : (a.source === 'fdroid' ? 'badge-fdroid' : 'badge-custom');
+        const badgeLabel = a.source === 'github' ? 'GitHub' : (a.source === 'fdroid' ? 'F-Droid' : 'APK ייחודי');
+        const detail = a.source === 'github' ? a.github_repo : (a.source === 'fdroid' ? a.package_name : a.asset_name);
+        return `
+          <div class="app-item ${a.enabled === false ? 'disabled' : ''}">
+            <div style="flex:1; min-width:220px;">
+              <div>
+                <span class="badge ${badgeClass}">${badgeLabel}</span>
+                <strong>${escapeHtml(a.name || detail || a.id)}</strong>
+              </div>
+              <div class="muted ltr" style="margin-top:2px;">${escapeHtml(detail || '')}</div>
+              ${a.summary ? `<div class="muted" style="margin-top:4px; color:#cbd5e1;">${escapeHtml(a.summary)}</div>` : ''}
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="btn btn-sm btn-sec" onclick="toggleApp(${idx})">${a.enabled === false ? 'הפעל' : 'השבת'}</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteApp(${idx})">🗑️ מחק</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function toggleApp(idx) {
+      state.config.apps[idx].enabled = state.config.apps[idx].enabled === false ? true : false;
+      render();
+      saveLocalOnly();
+    }
+
+    function deleteApp(idx) {
+      if (!confirm('להסיר את האפליקציה מהחנות?')) return;
+      state.config.apps.splice(idx, 1);
+      render();
+      saveLocalOnly();
+    }
+
+    async function previewGitHub() {
+      const val = document.getElementById('ghRepoInput').value.trim();
+      if (!val) return toast('הזן כתובת GitHub קודם', true);
+      const box = document.getElementById('ghPreviewBox');
+      box.textContent = 'בודק ב-GitHub...';
+      const r = await fetch('/api/preview/github', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ github_repo: val })
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        box.textContent = '❌ ' + (d.error || 'שגיאה');
+        return;
+      }
+      document.getElementById('ghRepoInput').value = d.github_repo;
+      if (!document.getElementById('appNameInput').value) document.getElementById('appNameInput').value = d.name;
+      if (!document.getElementById('appSummaryInput').value) document.getElementById('appSummaryInput').value = d.description.slice(0, 80);
+      box.innerHTML = d.apk_assets.length
+        ? `✅ נמצאה גרסה <strong>${escapeHtml(d.latest_tag)}</strong> · קבצי APK: <span class="ltr">${d.apk_assets.map(escapeHtml).join(', ')}</span>`
+        : `⚠️ נמצאה גרסה ${escapeHtml(d.latest_tag)} אבל לא נמצאו בה קבצי .apk`;
+    }
+
+    async function uploadCustomApk() {
+      const fileInput = document.getElementById('apkFileInput');
+      const file = fileInput.files[0];
+      if (!file) return toast('בחר קובץ APK קודם', true);
+      const btn = document.getElementById('uploadApkBtn');
+      const status = document.getElementById('uploadStatus');
+      btn.disabled = true;
+      status.textContent = `מעלה את ${file.name} ישירות ל-GitHub Releases...`;
+      try {
+        const r = await fetch('/api/upload-apk', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Filename': encodeURIComponent(file.name)
+          },
+          body: file
+        });
+        const d = await r.json();
+        if (!d.ok) {
+          status.textContent = '❌ ' + d.error;
+          toast(d.error, true);
+        } else {
+          document.getElementById('customAssetInput').value = d.asset_name;
+          if (!document.getElementById('appNameInput').value) {
+            document.getElementById('appNameInput').value = file.name.replace(/\.apk$/i, '');
+          }
+          status.textContent = `✅ הועלה בהצלחה (${d.size_mb} MB)! אפשר למחוק את הקובץ מהמחשב.`;
+          toast('ה-APK הועלה ל-GitHub בהצלחה!');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function addAppToList() {
+      const name = document.getElementById('appNameInput').value.trim();
+      const summary = document.getElementById('appSummaryInput').value.trim();
+      const description = document.getElementById('appDescInput').value.trim();
+      const categories = document.getElementById('appCatsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      const entry = {
+        id: 'app_' + Date.now(),
+        source: currentSource,
+        enabled: true,
+        name,
+        summary,
+        description,
+        categories: categories.length ? categories : ['כללי']
+      };
+
+      if (currentSource === 'github') {
+        let repo = document.getElementById('ghRepoInput').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+        if (!repo.includes('/')) return toast('יש להזין ריפו GitHub תקין (owner/repo)', true);
+        entry.github_repo = repo;
+        entry.asset_regex = document.getElementById('ghRegexInput').value.trim() || '.*\\.apk$';
+      } else if (currentSource === 'fdroid') {
+        let pkg = document.getElementById('fdPkgInput').value.trim();
+        const m = pkg.match(/packages\/([A-Za-z0-9._]+)/);
+        if (m) pkg = m[1];
+        if (!pkg) return toast('יש להזין Package Name תקין', true);
+        entry.package_name = pkg;
+        entry.fdroid_repo_url = document.getElementById('fdRepoSelect').value;
+      } else if (currentSource === 'custom') {
+        const asset = document.getElementById('customAssetInput').value.trim();
+        if (!asset) return toast('יש להעלות קובץ APK או להזין שם קובץ ב-Release', true);
+        entry.asset_name = asset;
+      }
+
+      state.config.apps.push(entry);
+      // Clear form
+      ['ghRepoInput','fdPkgInput','customAssetInput','appNameInput','appSummaryInput','appDescInput'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('ghPreviewBox').textContent = '';
+      document.getElementById('uploadStatus').textContent = '';
+      render();
+      saveLocalOnly();
+      switchTab('apps');
+      toast('האפליקציה נוספה! לחץ "שמור ופרסם לחנות" כדי לבנות בענן.');
+    }
+
+    async function saveRepoSettings() {
+      state.config.repo.name = document.getElementById('cfgRepoName').value.trim();
+      state.config.repo.description = document.getElementById('cfgRepoDesc').value.trim();
+      state.config.repo.github_repo = document.getElementById('cfgGhRepo').value.trim();
+      state.config.repo.repo_url = document.getElementById('cfgRepoUrl').value.trim();
+      state.config.repo.branch = document.getElementById('cfgBranch').value.trim() || 'main';
+      await saveLocalOnly();
+      render();
+    }
+
+    async function saveLocalOnly() {
+      const r = await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ config: state.config })
+      });
+      const d = await r.json();
+      if (d.ok) toast('נשמר מקומית ב-apps.json');
+      else toast(d.error || 'שגיאה בשמירה', true);
+    }
+
+    async function publishToGitHub() {
+      const btn = document.getElementById('publishBtn');
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/publish', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ config: state.config })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          toast('🚀 ' + d.message);
+          switchTab('status');
+        } else {
+          toast('❌ ' + d.error, true);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveTokenBtn() {
+      const tok = document.getElementById('ghTokenInput').value.trim();
+      if (!tok) return toast('הזן Token', true);
+      const r = await fetch('/api/token', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ token: tok })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('ghTokenInput').value = '';
+        toast('ה-Token נשמר מקומית ב-.env.local');
+        loadState();
+      }
+    }
+
+    async function loadWorkflowStatus() {
+      const el = document.getElementById('workflowRuns');
+      el.textContent = 'בודק סטטוס ב-GitHub...';
+      const r = await fetch('/api/workflow-status');
+      const d = await r.json();
+      if (!d.ok) {
+        el.innerHTML = `<div class="muted">לא ניתן לטעון סטטוס עדיין (ודא שהקוד כבר נדחף ל-GitHub).</div>`;
+        return;
+      }
+      if (!d.runs.length) {
+        el.innerHTML = `<div class="muted">עדיין לא רצו בנייות ב-GitHub Actions.</div>`;
+        return;
+      }
+      el.innerHTML = d.runs.map(run => {
+        const cls = run.conclusion === 'success' ? 'st-success' : (run.conclusion === 'failure' ? 'st-failure' : 'st-progress');
+        const txt = run.conclusion === 'success' ? 'הצליח ✅' : (run.conclusion === 'failure' ? 'נכשל ❌' : 'רץ כרגע ⏳');
+        return `
+          <div class="app-item" style="margin-bottom:8px;">
+            <div>
+              <span class="status-pill ${cls}">${txt}</span>
+              <span class="muted" style="margin-right:8px;">${new Date(run.created_at).toLocaleString('he-IL')}</span>
+            </div>
+            <a href="${run.html_url}" target="_blank" style="color:var(--accent); text-decoration:none; font-size:13px;">צפה בלוג ב-GitHub ↗</a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function generateNewKeystore() {
+      const box = document.getElementById('keystoreOutput');
+      box.textContent = 'מייצר מפתח RSA 4096-bit...';
+      const r = await fetch('/api/generate-keystore', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ cn: state.config.repo.name || 'FilteredAppStore' })
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        box.textContent = '❌ ' + d.error;
+        return;
+      }
+      const s = d.secrets;
+      const keys = ['FDROID_KEYSTORE_B64', 'FDROID_KEYSTORE_PASS', 'FDROID_KEY_PASS', 'FDROID_KEY_ALIAS'];
+      box.innerHTML = `
+        <div style="color:var(--ok); font-weight:700; margin-bottom:8px;">✅ מפתח חדש נוצר! שמור את 4 הערכים הבאים ב-GitHub Secrets:</div>
+        <div class="muted">Fingerprint (SHA-256): <code class="ltr">${s.fingerprint}</code></div>
+        ${keys.map(k => `
+          <div class="secret-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:var(--accent);">${k}</strong>
+              <button class="btn btn-sm btn-sec" onclick="copyText('${k}', this)">העתק</button>
+            </div>
+            <div id="val-${k}" style="max-height:70px; overflow:auto;">${escapeHtml(s[k])}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function copyText(key, btn) {
+      const val = document.getElementById('val-' + key).textContent;
+      navigator.clipboard.writeText(val);
+      btn.textContent = 'הועתק ✅';
+      setTimeout(() => { btn.textContent = 'העתק'; }, 1800);
+    }
+
+    loadState();
+  </script>
+</body>
+</html>

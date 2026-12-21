@@ -1,0 +1,10 @@
+.env.local
+*.p12
+*.jks
+*.keystore
+keystore_secrets.txt
+__pycache__/
+*.pyc
+build/
+public/
+.fdroid_work/

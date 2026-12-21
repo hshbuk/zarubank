@@ -1,0 +1,35 @@
+{
+  "repo": {
+    "name": "חנות אפליקציות מסוננת",
+    "description": "מאגר אפליקציות מאושרות ומסוננות",
+    "github_repo": "hshbuk/zarubank",
+    "branch": "main",
+    "custom_apks_tag": "custom-apks",
+    "repo_url": "https://hshbuk.github.io/zarubank/fdroid/repo",
+    "icon_url": ""
+  },
+  "apps": [
+    {
+      "id": "newpipe",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "TeamNewPipe/NewPipe",
+      "asset_regex": ".*\\.apk$",
+      "name": "NewPipe",
+      "summary": "נגן יוטיוב קל ונקי ללא פרסומות",
+      "description": "צפייה בסרטונים בצורה נקייה, ללא חשבון וללא פרסומות.",
+      "categories": ["מדיה", "מומלץ"]
+    },
+    {
+      "id": "opencamera",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "net.sourceforge.opencamera",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Open Camera",
+      "summary": "אפליקציית מצלמה קוד פתוח",
+      "description": "",
+      "categories": ["כלים"]
+    }
+  ]
+}
