@@ -18,7 +18,10 @@
       "name": "NewPipe",
       "summary": "נגן יוטיוב קל ונקי ללא פרסומות",
       "description": "צפייה בסרטונים בצורה נקייה, ללא חשבון וללא פרסומות.",
-      "categories": ["מדיה", "מומלץ"]
+      "categories": [
+        "מדיה",
+        "מומלץ"
+      ]
     },
     {
       "id": "opencamera",
@@ -29,7 +32,22 @@
       "name": "Open Camera",
       "summary": "אפליקציית מצלמה קוד פתוח",
       "description": "",
-      "categories": ["כלים"]
+      "categories": [
+        "כלים"
+      ]
+    },
+    {
+      "id": "app_1797893354387",
+      "source": "fdroid",
+      "enabled": true,
+      "name": "קו",
+      "summary": "אפליקציית ניווט בתחבורה ציבורית",
+      "description": "",
+      "categories": [
+        "כלים"
+      ],
+      "package_name": "imnoammm.github.io/kav-fdroid/repo",
+      "fdroid_repo_url": "https://f-droid.org/repo"
     }
   ]
 }
