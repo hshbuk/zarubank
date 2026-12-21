@@ -37,17 +37,17 @@
       ]
     },
     {
-      "id": "app_1797893354387",
+      "id": "app_1797894754659",
       "source": "fdroid",
       "enabled": true,
-      "name": "קו",
-      "summary": "אפליקציית ניווט בתחבורה ציבורית",
+      "name": "Kav",
+      "summary": "תחבורה ציבורית בישראל, בלי פרסומות, בלי הרשמה ובלי מעקב.",
       "description": "",
       "categories": [
         "כלים"
       ],
-      "package_name": "imnoammm.github.io/kav-fdroid/repo",
-      "fdroid_repo_url": "https://f-droid.org/repo"
+      "package_name": "uk.noammm.kav",
+      "fdroid_repo_url": "https://imnoammm.github.io/kav-fdroid/repo"
     }
   ]
 }
