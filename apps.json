@@ -48,6 +48,19 @@
       ],
       "package_name": "uk.noammm.kav",
       "fdroid_repo_url": "https://imnoammm.github.io/kav-fdroid/repo"
+    },
+    {
+      "id": "app_1797895367499",
+      "source": "github",
+      "enabled": true,
+      "name": "PipePipe",
+      "summary": "An open-source Android streaming client for YouTube, BiliBili, NicoNico and more",
+      "description": "",
+      "categories": [
+        "כלים"
+      ],
+      "github_repo": "InfinityLoop1308/PipePipe",
+      "asset_regex": ".*\\.apk$"
     }
   ]
 }
