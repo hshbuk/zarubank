@@ -1,0 +1,5 @@
+{
+  "name": "filtered-fdroid-cloudflare-admin",
+  "private": true,
+  "type": "module"
+}
