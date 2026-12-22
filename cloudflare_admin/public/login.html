@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>כניסה מאובטחת — ניהול חנות מסוננת</title>
+  <style>
+    :root { --bg:#0b1120; --panel:#111827; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --err:#ef4444; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 20px;
+    }
+    .box {
+      width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%; background: #020617; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-size: 15px; direction: ltr; text-align: left;
+    }
+    button {
+      width: 100%; margin-top: 16px; background: var(--accent); color: #0b1120; border: none;
+      padding: 11px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .err { margin-top: 12px; color: #fca5a5; font-size: 13px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🔒 כניסה מאובטחת</h1>
+    <p>הזן את סיסמת הניהול של חנות האפליקציות המסוננת (ענן Cloudflare).</p>
+    <form id="loginForm">
+      <label for="pwd">סיסמת ניהול</label>
+      <input id="pwd" type="password" autocomplete="current-password" required autofocus />
+      <button id="submitBtn" type="submit">התחבר</button>
+      <div id="errBox" class="err"></div>
+    </form>
+  </div>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const err = document.getElementById('errBox');
+      btn.disabled = true;
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: document.getElementById('pwd').value })
+        });
+        const d = await r.json();
+        if (r.ok && d.ok) {
+          window.location.href = '/';
+        } else {
+          err.textContent = d.error || 'סיסמה שגויה';
+        }
+      } catch {
+        err.textContent = 'שגיאת תקשורת עם השרת';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

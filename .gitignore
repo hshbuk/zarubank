@@ -5,6 +5,6 @@
 keystore_secrets.txt
 __pycache__/
 *.pyc
-build/
-public/
+/build/
+/public/
 .fdroid_work/
