@@ -1,0 +1,96 @@
+name: Build Locked Filtered Store APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'locked_store_app/**'
+      - '.github/workflows/build-store-apk.yml'
+  workflow_dispatch:
+    inputs:
+      repo_url:
+        description: 'Locked F-Droid Repo URL (leave empty to use apps.json repo_url)'
+        required: false
+        default: ''
+      store_name:
+        description: 'App display name (leave empty to use apps.json name)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Prepare signing keystore and config
+        id: cfg
+        env:
+          FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+          INPUT_REPO_URL: ${{ github.event.inputs.repo_url }}
+          INPUT_STORE_NAME: ${{ github.event.inputs.store_name }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os
+          cfg = json.load(open("apps.json", encoding="utf-8"))
+          repo_url = (os.environ.get("INPUT_REPO_URL") or cfg["repo"]["repo_url"]).strip().rstrip("/")
+          store_name = (os.environ.get("INPUT_STORE_NAME") or cfg["repo"].get("name") or "חנות מסוננת").strip()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"repo_url={repo_url}\n")
+              f.write(f"store_name={store_name}\n")
+          ks_b64 = os.environ.get("FDROID_KEYSTORE_B64", "").strip()
+          if ks_b64:
+              ks_path = os.path.abspath("locked_store_app/release.p12")
+              open(ks_path, "wb").write(base64.b64decode(ks_b64))
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  f.write(f"ks_path={ks_path}\n")
+          PY
+
+      - name: Build Signed Release APK
+        working-directory: locked_store_app
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ steps.cfg.outputs.ks_path }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+          LOCKED_REPO_URL: ${{ steps.cfg.outputs.repo_url }}
+          STORE_NAME: ${{ steps.cfg.outputs.store_name }}
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../FilteredStore.apk || cp app/build/outputs/apk/release/app-release-unsigned.apk ../FilteredStore.apk
+          ls -lh ../FilteredStore.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FilteredStore-APK
+          path: FilteredStore.apk
+
+      - name: Publish Locked Store APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_URL: ${{ steps.cfg.outputs.repo_url }}
+        run: |
+          TAG="store-app-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" FilteredStore.apk --clobber
+          else
+            gh release create "$TAG" FilteredStore.apk \
+              --title "אפליקציית החנות המסוננת (נעולה למאגר)" \
+              --notes "אפליקציית חנות נעולה אך ורק למאגר ${REPO_URL}. לא ניתן להוסיף, לערוך או למחוק מאגרים."
+          fi

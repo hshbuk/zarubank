@@ -347,9 +347,10 @@ def write_landing_page(public_dir: Path, repo_cfg: dict, fingerprint: str, index
     )
 
     qr_img = '<img src="fdroid/repo/index.png" alt="QR Code" class="qr" onerror="this.style.display=\'none\'">'
+    gh_repo = repo_cfg.get("github_repo", "hshbuk/zarubank").strip().strip("/")
+    locked_apk_url = f"https://github.com/{gh_repo}/releases/download/store-app-latest/FilteredStore.apk"
     droidify_step = (
-        f'<a class="step-link" href="fdroid/repo/{html.escape(droidify_apk)}">⬇️ הורד והתקן את Droid-ify מכאן</a>'
-        if droidify_apk else 'התקן את אפליקציית <strong>Droid-ify</strong> או <strong>F-Droid</strong>'
+        f'<a class="step-link" href="{html.escape(locked_apk_url)}">⬇️ הורד את אפליקציית החנות הסגורה (APK)</a>'
     )
     built_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -403,8 +404,8 @@ def write_landing_page(public_dir: Path, repo_cfg: dict, fingerprint: str, index
         <h1>🛡️ {html.escape(repo_name)}</h1>
         <p class="desc">{html.escape(repo_desc)}</p>
         <div class="actions">
-          <a class="btn" href="{html.escape(fdroid_link)}">➕ הוסף את החנות ל-F-Droid / Droid-ify</a>
-          {f'<a class="btn btn-ok" href="fdroid/repo/{html.escape(droidify_apk)}">⬇️ הורד חנות Droid-ify</a>' if droidify_apk else ''}
+          <a class="btn btn-ok" href="{html.escape(locked_apk_url)}">🛡️ הורד אפליקציית חנות סגורה (APK)</a>
+          <a class="btn" href="{html.escape(fdroid_link)}">➕ הוסף ל-F-Droid / Droid-ify</a>
         </div>
         <div class="repo-url">
           <div><strong>Repo URL:</strong> {html.escape(repo_url)}</div>
