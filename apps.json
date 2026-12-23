@@ -1,7 +1,7 @@
 {
   "repo": {
     "name": "חנות אפליקציות מסוננת",
-    "description": "מאגר אפליקציות מאושרות ומסוננות",
+    "description": "מאגר אפליקציות מאושרות ומסוננות — סטאפ שלם לטלפון מקוד פתוח בלבד",
     "github_repo": "hshbuk/zarubank",
     "branch": "main",
     "custom_apks_tag": "custom-apks",
@@ -9,6 +9,248 @@
     "icon_url": ""
   },
   "apps": [
+    {
+      "id": "fossify_launcher",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.home",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Launcher",
+      "summary": "מסך בית קלאסי, נקי ומהיר ללא פרסומות",
+      "description": "לאנצ'ר קוד פתוח פשוט ונוח עם תמיכה באייקונים, תיקיות ווידג'טים.",
+      "categories": ["בסיס ומערכת", "מומלץ"]
+    },
+    {
+      "id": "kiss_launcher",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "fr.neamar.kiss",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "KISS Launcher",
+      "summary": "מסך בית מינימליסטי, קל מאוד ונטול הסחות דעת",
+      "description": "לאנצ'ר מהיר מבוסס חיפוש מיידי — חוסך סוללה ומתאים במיוחד לטלפון מסונן.",
+      "categories": ["בסיס ומערכת"]
+    },
+    {
+      "id": "heliboard",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "Helium314/HeliBoard",
+      "asset_regex": ".*-release\\.apk$",
+      "name": "HeliBoard",
+      "summary": "מקלדת קוד פתוח מתקדמת עם תמיכה מלאה בעברית (אופליין)",
+      "description": "מקלדת מהירה ופרטית לחלוטין ללא גישה לאינטרנט, כולל עברית, אימוג'י והתאמה אישית.",
+      "categories": ["בסיס ומערכת", "מומלץ"]
+    },
+    {
+      "id": "droidify",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.looker.droidify",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Droid-ify",
+      "summary": "אפליקציית חנות מודרנית ומהירה למאגרי F-Droid",
+      "description": "ממשק מודרני ומהיר להתקנה ועדכון של אפליקציות מהחנות המסוננת.",
+      "categories": ["בסיס ומערכת", "מומלץ"]
+    },
+    {
+      "id": "fossify_phone",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.phone",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Phone",
+      "summary": "חייגן וניהול שיחות נקי ללא פרסומות",
+      "description": "אפליקציית טלפון וחייגן מהירה עם חסימת מספרים וחיוג מהיר.",
+      "categories": ["בסיס ומערכת", "תקשורת ואינטרנט"]
+    },
+    {
+      "id": "fossify_contacts",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.contacts",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Contacts",
+      "summary": "ניהול אנשי קשר פרטי עם גיבוי וייבוא VCF",
+      "description": "אפליקציית אנשי קשר נקייה בקוד פתוח לשמירה וגיבוי אנשי קשר.",
+      "categories": ["בסיס ומערכת", "תקשורת ואינטרנט"]
+    },
+    {
+      "id": "fossify_messages",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.messages",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Messages",
+      "summary": "אפליקציית הודעות SMS/MMS נקייה ופרטית",
+      "description": "שליחה וקבלה של הודעות SMS עם חיפוש מהיר וחסימת ספאם.",
+      "categories": ["בסיס ומערכת", "תקשורת ואינטרנט"]
+    },
+    {
+      "id": "fossify_calendar",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.calendar",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Calendar",
+      "summary": "לוח שנה ותזכורות אופליין ללא פרסומות",
+      "description": "ניהול אירועים, תזכורות ולוחות שנה עם תמיכה בסנכרון CalDAV.",
+      "categories": ["בסיס ומערכת"]
+    },
+    {
+      "id": "fossify_clock",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.clock",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Clock",
+      "summary": "שעון מעורר, טיימר, סטופר ושעון עולמי",
+      "description": "אפליקציית שעון נקייה ואמינה בקוד פתוח.",
+      "categories": ["בסיס ומערכת"]
+    },
+    {
+      "id": "fossify_voicerecorder",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.fossify.voicerecorder",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fossify Voice Recorder",
+      "summary": "רשמקול להקלטת שיעורים ותזכורות קוליות",
+      "description": "הקלטת שמע איכותית ונקייה ללא פרסומות.",
+      "categories": ["בסיס ומערכת", "כלים ומסמכים"]
+    },
+    {
+      "id": "material_files",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "me.zhanghai.android.files",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Material Files",
+      "summary": "מנהל קבצים מתקדם ונקי (כולל ZIP, FTP ו-SMB)",
+      "description": "מנהל קבצים קוד פתוח מהמוערכים ביותר לאנדרואיד בעיצוב מודרני.",
+      "categories": ["בסיס ומערכת", "כלים ומסמכים", "מומלץ"]
+    },
+    {
+      "id": "aves_libre",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "deckers.thibault.aves.libre",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Aves Libre",
+      "summary": "גלריית תמונות וסרטונים מתקדמת ומהירה",
+      "description": "גלריה עשירה בתכונות עם סינון לפי אלבומים, תאריכים ותגיות, ללא מעקב.",
+      "categories": ["בסיס ומערכת", "מדיה"]
+    },
+    {
+      "id": "quillpad",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "io.github.quillpad",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Quillpad",
+      "summary": "אפליקציית הערות ורשימות מטלות בעיצוב נקי",
+      "description": "כתיבת פתקים, רשימות תיוג, הקלטות ותזכורות עם תמיכה ב-Markdown וגיבוי.",
+      "categories": ["כלים ומסמכים"]
+    },
+    {
+      "id": "opencalc",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.darkempire78.opencalculator",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "OpenCalc",
+      "summary": "מחשבון מדעי מודרני ונקי בקוד פתוח",
+      "description": "מחשבון מהיר ונוח עם היסטוריית חישובים ומצב מדעי.",
+      "categories": ["בסיס ומערכת", "כלים ומסמכים"]
+    },
+    {
+      "id": "opencamera",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "net.sourceforge.opencamera",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Open Camera",
+      "summary": "אפליקציית מצלמה מתקדמת בקוד פתוח",
+      "description": "מצלמה עשירה באפשרויות מקצועיות, שליטה בחשיפה ופוקוס, ללא פרסומות.",
+      "categories": ["בסיס ומערכת", "מדיה"]
+    },
+    {
+      "id": "fennec",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.mozilla.fennec_fdroid",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Fennec F-Droid",
+      "summary": "דפדפן Firefox נקי ללא מעקב עם תמיכה בתוספים (uBlock)",
+      "description": "גרסת קוד פתוח נקייה של Firefox עם תמיכה מלאה בהתקנת תוספי חסימת פרסומות ופרטיות.",
+      "categories": ["תקשורת ואינטרנט", "מומלץ"]
+    },
+    {
+      "id": "thunderbird",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "net.thunderbird.android",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Thunderbird",
+      "summary": "אפליקציית דוא\"ל רשמית מבית Mozilla (לשעבר K-9 Mail)",
+      "description": "ניהול חשבונות מייל מרובים (Gmail, IMAP, POP3) בפרטיות מלאה ובלי פרסומות.",
+      "categories": ["תקשורת ואינטרנט", "מומלץ"]
+    },
+    {
+      "id": "organic_maps",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "app.organicmaps",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Organic Maps",
+      "summary": "מפות וניווט אופליין מהיר ללא פרסומות ומעקב",
+      "description": "מפות מפורטות לניווט ברגל וברכב גם ללא חיבור לאינטרנט, מבוסס OpenStreetMap.",
+      "categories": ["ניווט ותחבורה", "מומלץ"]
+    },
+    {
+      "id": "app_1797894754659",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "uk.noammm.kav",
+      "fdroid_repo_url": "https://imnoammm.github.io/kav-fdroid/repo",
+      "name": "Kav",
+      "summary": "תחבורה ציבורית בישראל בזמן אמת, בלי פרסומות ובלי מעקב",
+      "description": "זמני אמת של אוטובוסים ורכבות בישראל בקוד פתוח.",
+      "categories": ["ניווט ותחבורה", "מומלץ"]
+    },
+    {
+      "id": "auxio",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.oxycblt.auxio",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Auxio",
+      "summary": "נגן מוזיקה מקומי מהיר, מעוצב ונקי (אופליין)",
+      "description": "נגן אודיו איכותי לקבצי מוזיקה ושיעורים על המכשיר ללא חיבור לאינטרנט.",
+      "categories": ["מדיה"]
+    },
+    {
+      "id": "vlc",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.videolan.vlc",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "VLC",
+      "summary": "נגן וידאו ואודיו שמנגן כל פורמט",
+      "description": "נגן המדיה המפורסם בקוד פתוח — תומך בכל קבצי הווידאו, האודיו והכתוביות.",
+      "categories": ["מדיה"]
+    },
+    {
+      "id": "antennapod",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "de.danoeh.antennapod",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "AntennaPod",
+      "summary": "נגן פודקאסטים ושיעורים (RSS) בקוד פתוח",
+      "description": "האזנה והורדה אופליין של פודקאסטים ושיעורי תורה ללא פרסומות.",
+      "categories": ["מדיה"]
+    },
     {
       "id": "newpipe",
       "source": "github",
@@ -18,49 +260,95 @@
       "name": "NewPipe",
       "summary": "נגן יוטיוב קל ונקי ללא פרסומות",
       "description": "צפייה בסרטונים בצורה נקייה, ללא חשבון וללא פרסומות.",
-      "categories": [
-        "מדיה",
-        "מומלץ"
-      ]
-    },
-    {
-      "id": "opencamera",
-      "source": "fdroid",
-      "enabled": true,
-      "package_name": "net.sourceforge.opencamera",
-      "fdroid_repo_url": "https://f-droid.org/repo",
-      "name": "Open Camera",
-      "summary": "אפליקציית מצלמה קוד פתוח",
-      "description": "",
-      "categories": [
-        "כלים"
-      ]
-    },
-    {
-      "id": "app_1797894754659",
-      "source": "fdroid",
-      "enabled": true,
-      "name": "Kav",
-      "summary": "תחבורה ציבורית בישראל, בלי פרסומות, בלי הרשמה ובלי מעקב.",
-      "description": "",
-      "categories": [
-        "כלים"
-      ],
-      "package_name": "uk.noammm.kav",
-      "fdroid_repo_url": "https://imnoammm.github.io/kav-fdroid/repo"
+      "categories": ["מדיה"]
     },
     {
       "id": "app_1797895367499",
       "source": "github",
       "enabled": true,
-      "name": "PipePipe",
-      "summary": "An open-source Android streaming client for YouTube, BiliBili, NicoNico and more",
-      "description": "",
-      "categories": [
-        "כלים"
-      ],
       "github_repo": "InfinityLoop1308/PipePipe",
-      "asset_regex": ".*\\.apk$"
+      "asset_regex": ".*\\.apk$",
+      "name": "PipePipe",
+      "summary": "נגן וידאו בקוד פתוח מבוסס NewPipe עם תמיכה מורחבת",
+      "description": "צפייה נקייה בתכני וידאו ללא פרסומות וללא חשבון.",
+      "categories": ["מדיה"]
+    },
+    {
+      "id": "mj_pdf",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.gitlab.mudlej.MjPdfReader",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "MJ PDF",
+      "summary": "קורא קבצי PDF מהיר, קל ונקי ללא פרסומות",
+      "description": "פתיחה, חיפוש וקריאה נוחה של מסמכי PDF וספרים אופליין.",
+      "categories": ["כלים ומסמכים"]
+    },
+    {
+      "id": "oss_document_scanner",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.akylas.documentscanner",
+      "fdroid_repo_url": "https://apt.izzysoft.de/fdroid/repo",
+      "name": "OSS Document Scanner",
+      "summary": "סורק מסמכים ל-PDF (כולל חיתוך אוטומטי וזיהוי טקסט)",
+      "description": "סריקת דפים ומסמכים במצלמה ושמירה כ-PDF איכותי ללא ענן וללא פרסומות.",
+      "categories": ["כלים ומסמכים"]
+    },
+    {
+      "id": "breezy_weather",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "breezy-weather/breezy-weather",
+      "asset_regex": "breezy-weather-v[0-9.]+_standard\\.apk$",
+      "name": "Breezy Weather",
+      "summary": "אפליקציית מזג אוויר מדויקת, יפה ונקייה",
+      "description": "תחזית מזג אוויר מפורטת ווידג'טים נקיים בקוד פתוח ללא פרסומות.",
+      "categories": ["כלים ומסמכים"]
+    },
+    {
+      "id": "binary_eye",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "de.markusfisch.android.binaryeye",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Binary Eye",
+      "summary": "סורק ויוצר קודי QR וברקודים מהיר ונקי",
+      "description": "סריקה ויצירה של QR וברקודים ללא פרסומות וללא הרשאות מיותרות.",
+      "categories": ["כלים ומסמכים"]
+    },
+    {
+      "id": "localsend",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.localsend.localsend_app",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "LocalSend",
+      "summary": "שיתוף קבצים מהיר ב-Wi-Fi בין טלפונים ומחשבים (כמו AirDrop)",
+      "description": "העברת תמונות, קבצים וטקסט ברשת המקומית בלי אינטרנט ובלי כבלים.",
+      "categories": ["כלים ומסמכים", "מומלץ"]
+    },
+    {
+      "id": "aegis",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.beemdevelopment.aegis",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Aegis Authenticator",
+      "summary": "אפליקציית אימות דו-שלבי (2FA) מאובטחת עם גיבוי מוצפן",
+      "description": "חלופת קוד פתוח מובילה ל-Google Authenticator עם נעילה וגיבוי מקומי מוצפן.",
+      "categories": ["אבטחה"]
+    },
+    {
+      "id": "keepassdx",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.kunzisoft.keepass.libre",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "KeePassDX",
+      "summary": "מנהל סיסמאות מוצפן אופליין (פורמט KeePass)",
+      "description": "שמירת סיסמאות מאובטחת מקומית על המכשיר ללא תלות בענן.",
+      "categories": ["אבטחה"]
     }
   ]
 }

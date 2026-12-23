@@ -158,8 +158,18 @@ def fetch_fdroid_apk(app: dict, repo_dir: Path) -> tuple[str | None, dict]:
     if not packages:
         raise RuntimeError(f"Package {pkg} not found in {base}")
 
-    # Pick highest versionCode
-    packages_sorted = sorted(packages, key=lambda p: p.get("versionCode", 0), reverse=True)
+    # Prefer universal or arm64-v8a (modern Android phones) over x86/x86_64, then highest versionCode
+    def abi_rank(p: dict) -> int:
+        abis = p.get("nativecode") or []
+        if not abis:
+            return 0
+        if "arm64-v8a" in abis:
+            return 1
+        if "armeabi-v7a" in abis:
+            return 2
+        return 3
+
+    packages_sorted = sorted(packages, key=lambda p: (abi_rank(p), -p.get("versionCode", 0)))
     latest = packages_sorted[0]
     apk_name = latest["apkName"]
     fname = sanitize_filename(apk_name)
