@@ -144,8 +144,9 @@
         <label>תיאור מלא (אופציונלי)</label>
         <textarea id="appDescInput" rows="3"></textarea>
 
-        <div style="margin-top:18px;">
-          <button class="btn btn-ok" onclick="addAppToList()">✅ הוסף לרשימה (ואז לחץ "שמור ופרסם")</button>
+        <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+          <button class="btn btn-ok" id="saveAppBtn" onclick="addAppToList()">✅ הוסף לרשימה (ואז לחץ "שמור ופרסם")</button>
+          <button class="btn btn-sec hidden" id="cancelEditBtn" onclick="cancelEdit()">ביטול עריכה</button>
         </div>
       </div>
     </div>
@@ -197,6 +198,7 @@
   <script>
     let state = { config: { repo: {}, apps: [] }, csrf_token: '' };
     let currentSource = 'github';
+    let editingIndex = -1;
 
     function toast(msg, isError = false) {
       const el = document.getElementById('toast');
@@ -284,11 +286,52 @@
               ${a.summary ? `<div class="muted" style="margin-top:4px; color:#cbd5e1;">${escapeHtml(a.summary)}</div>` : ''}
             </div>
             <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm btn-sec" onclick="editApp(${idx})">✏️ ערוך</button>
               <button class="btn btn-sm btn-sec" onclick="toggleApp(${idx})">${a.enabled === false ? 'הפעל' : 'השבת'}</button>
               <button class="btn btn-sm btn-danger" onclick="deleteApp(${idx})">🗑️ מחק</button>
             </div>
           </div>`;
       }).join('');
+    }
+
+    function editApp(idx) {
+      const a = state.config.apps[idx];
+      editingIndex = idx;
+      setSourceTab(a.source || 'github');
+      if (a.source === 'github') {
+        document.getElementById('ghRepoInput').value = a.github_repo || '';
+        document.getElementById('ghRegexInput').value = a.asset_regex || '.*\\.apk$';
+      } else if (a.source === 'fdroid') {
+        const sel = document.getElementById('fdRepoSelect');
+        const url = a.fdroid_repo_url || 'https://f-droid.org/repo';
+        if (url === 'https://f-droid.org/repo' || url === 'https://apt.izzysoft.de/fdroid/repo') {
+          sel.value = url;
+        } else {
+          sel.value = 'custom';
+          document.getElementById('fdCustomUrlInput').value = url;
+        }
+        toggleCustomFdroidUrl();
+        document.getElementById('fdPkgInput').value = a.package_name || '';
+      } else if (a.source === 'custom') {
+        document.getElementById('customAssetInput').value = a.asset_name || '';
+      }
+      document.getElementById('appNameInput').value = a.name || '';
+      document.getElementById('appSummaryInput').value = a.summary || '';
+      document.getElementById('appDescInput').value = a.description || '';
+      document.getElementById('appCatsInput').value = (a.categories || []).join(', ');
+      document.getElementById('saveAppBtn').textContent = '💾 שמור שינויים באפליקציה';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      switchTab('add');
+    }
+
+    function cancelEdit() {
+      editingIndex = -1;
+      ['ghRepoInput','fdPkgInput','customAssetInput','appNameInput','appSummaryInput','appDescInput'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('saveAppBtn').textContent = '✅ הוסף לרשימה (ואז לחץ "שמור ופרסם")';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      switchTab('apps');
     }
 
     function toggleApp(idx) {
@@ -407,13 +450,22 @@
         entry.asset_name = asset;
       }
 
-      state.config.apps.push(entry);
+      if (editingIndex >= 0) {
+        entry.id = state.config.apps[editingIndex].id || entry.id;
+        entry.enabled = state.config.apps[editingIndex].enabled !== false;
+        state.config.apps[editingIndex] = entry;
+        editingIndex = -1;
+        document.getElementById('saveAppBtn').textContent = '✅ הוסף לרשימה (ואז לחץ "שמור ופרסם")';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+      } else {
+        state.config.apps.push(entry);
+      }
       ['ghRepoInput','fdPkgInput','customAssetInput','appNameInput','appSummaryInput','appDescInput'].forEach(id => {
         document.getElementById(id).value = '';
       });
       render();
       switchTab('apps');
-      toast('נוסף! לחץ "🚀 שמור ופרסם לחנות" כדי לבנות בענן.');
+      toast('נשמר ברשימה! לחץ "🚀 שמור ופרסם לחנות" כדי לבנות בענן.');
     }
 
     async function saveRepoSettingsAndPublish() {

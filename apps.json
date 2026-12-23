@@ -415,6 +415,50 @@
       "summary": "קריאת ספרי קודש ומקורות תורניים ממאגר ספריא",
       "description": "אפליקציית קוד פתוח קלה לקריאת תנ\"ך, משנה, תלמוד ומפרשים מבית ספריא.",
       "categories": ["קודש ותורה"]
+    },
+    {
+      "id": "rethinkdns",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.celzero.bravedns",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "RethinkDNS",
+      "summary": "פיירוול וסינון DNS מתקדם ברמת המכשיר (חסימת פרסומות וגישה לאינטרנט)",
+      "description": "מאפשר להגדיר DNS מסונן ולחסום גישה לאינטרנט לאפליקציות ספציפיות בלי Root.",
+      "categories": ["אבטחה", "מומלץ"]
+    },
+    {
+      "id": "syncthing_fork",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.github.catfriend1.syncthingfork",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Syncthing-Fork",
+      "summary": "סנכרון וגיבוי פרטי של תמונות ומסמכים ישירות למחשב (בלי ענן)",
+      "description": "סנכרון מוצפן ומאובטח בין הטלפון למחשב ללא תלות ב-Google Drive.",
+      "categories": ["כלים ומסמכים", "אבטחה"]
+    },
+    {
+      "id": "koreader",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "org.koreader.launcher.fdroid",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "KOReader",
+      "summary": "קורא ספרים מקצועי (EPUB, PDF, DJVU) עם חיתוך שוליים חכם",
+      "description": "קורא הספרים המוביל בקוד פתוח לספרי קודש, PDF ומאמרים ארוכים.",
+      "categories": ["כלים ומסמכים", "קודש ותורה"]
+    },
+    {
+      "id": "image_toolbox",
+      "source": "fdroid",
+      "enabled": false,
+      "package_name": "ru.tech.imageresizershrinker",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Image Toolbox",
+      "summary": "עורך תמונות, כיווץ והמרה ל-PDF בקוד פתוח (הפעל לאחר מעבר ל-GitLab Pages)",
+      "description": "כלי מקיף לעריכת תמונות, חיתוך, כיווץ והמרת פורמטים אופליין (כ-183MB).",
+      "categories": ["מדיה", "כלים ומסמכים"]
     }
   ]
 }

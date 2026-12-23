@@ -7,6 +7,7 @@ repository into ./public/fdroid/repo plus a Hebrew RTL landing page at ./public/
 """
 
 import base64
+import datetime
 import html
 import json
 import os
@@ -272,52 +273,85 @@ def run_fdroid(args: list[str], cwd: Path):
     subprocess.run(cmd, cwd=str(cwd), check=True)
 
 
-def write_landing_page(public_dir: Path, repo_cfg: dict, fingerprint: str, index_v1: dict):
-    repo_url = repo_cfg["repo_url"].rstrip("/")
+def write_landing_page(public_dir: Path, repo_cfg: dict, fingerprint: str, index_v1: dict, total_mb: float, errors: list[str]):
+    repo_url = (os.environ.get("REPO_URL_OVERRIDE") or repo_cfg["repo_url"]).rstrip("/")
     repo_name = repo_cfg.get("name") or "חנות אפליקציות מסוננת"
     repo_desc = repo_cfg.get("description") or ""
     fdroid_link = f"fdroidrepo://{repo_url.replace('https://', '').replace('http://', '')}"
     if fingerprint:
         fdroid_link += f"?fingerprint={fingerprint}"
 
-    apps_cards = []
     apps_list = index_v1.get("apps", [])
     pkgs_map = index_v1.get("packages", {})
+
+    # Locate Droid-ify APK if present for 1-click onboarding
+    droidify_apk = ""
+    if "com.looker.droidify" in pkgs_map and pkgs_map["com.looker.droidify"]:
+        droidify_apk = pkgs_map["com.looker.droidify"][0].get("apkName", "")
+
+    all_cats: list[str] = []
+    seen_cats: set[str] = set()
+    apps_cards = []
 
     for app in sorted(apps_list, key=lambda x: (x.get("name") or x.get("packageName") or "").lower()):
         pkg = app.get("packageName", "")
         name = app.get("name") or pkg
         summary = app.get("summary") or ""
         icon = app.get("icon") or ""
+        cats = app.get("categories") or ["כללי"]
+        for c in cats:
+            if c not in seen_cats:
+                seen_cats.add(c)
+                all_cats.append(c)
+
         pkgs = pkgs_map.get(pkg, [])
         ver = pkgs[0].get("versionName", "") if pkgs else ""
         apk_file = pkgs[0].get("apkName", "") if pkgs else ""
+        size_mb = round((pkgs[0].get("size", 0) or 0) / (1024 * 1024), 1) if pkgs else 0
 
         icon_html = (
-            f'<img src="fdroid/repo/icons/{html.escape(icon)}" alt="" class="app-icon" onerror="this.style.display=\'none\'">'
+            f'<img src="fdroid/repo/icons/{html.escape(icon)}" alt="" class="app-icon" loading="lazy" onerror="this.style.display=\'none\'">'
             if icon else '<div class="app-icon placeholder">📱</div>'
         )
         dl_btn = (
-            f'<a class="dl-btn" href="fdroid/repo/{html.escape(apk_file)}">הורד APK</a>'
+            f'<a class="dl-btn" href="fdroid/repo/{html.escape(apk_file)}">⬇️ הורד APK ({size_mb} MB)</a>'
             if apk_file else ""
         )
+        cat_badges = "".join(f'<span class="cat-tag">{html.escape(c)}</span>' for c in cats[:3])
+        cats_attr = html.escape("|".join(cats))
+        search_attr = html.escape(f"{name} {summary} {pkg} {' '.join(cats)}".lower())
+
         apps_cards.append(
             f"""
-            <div class="card">
+            <div class="card" data-cats="{cats_attr}" data-search="{search_attr}">
               <div class="card-head">
                 {icon_html}
-                <div>
+                <div style="min-width:0;">
                   <div class="app-name">{html.escape(name)}</div>
                   <div class="app-meta">{html.escape(pkg)} {f'· v{html.escape(ver)}' if ver else ''}</div>
                 </div>
               </div>
+              <div class="cat-row">{cat_badges}</div>
               <p class="app-summary">{html.escape(summary)}</p>
               {dl_btn}
             </div>
             """
         )
 
+    # Order categories nicely (recommended & kodesh first)
+    preferred_order = ["מומלץ", "קודש ותורה", "תפילה וזמנים", "בסיס ומערכת", "תקשורת ואינטרנט", "ניווט ותחבורה", "מדיה", "כלים ומסמכים", "אבטחה"]
+    ordered_cats = [c for c in preferred_order if c in seen_cats] + [c for c in all_cats if c not in preferred_order]
+    cat_pills = '<button class="pill active" onclick="filterCat(\'\', this)">הכל (' + str(len(apps_list)) + ')</button>' + "".join(
+        f'<button class="pill" onclick="filterCat(\'{html.escape(c)}\', this)">{html.escape(c)}</button>'
+        for c in ordered_cats
+    )
+
     qr_img = '<img src="fdroid/repo/index.png" alt="QR Code" class="qr" onerror="this.style.display=\'none\'">'
+    droidify_step = (
+        f'<a class="step-link" href="fdroid/repo/{html.escape(droidify_apk)}">⬇️ הורד והתקן את Droid-ify מכאן</a>'
+        if droidify_apk else 'התקן את אפליקציית <strong>Droid-ify</strong> או <strong>F-Droid</strong>'
+    )
+    built_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     page = f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
@@ -326,50 +360,112 @@ def write_landing_page(public_dir: Path, repo_cfg: dict, fingerprint: str, index
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(repo_name)}</title>
   <style>
-    :root {{ --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; }}
+    :root {{ --bg:#0b1120; --panel:#111827; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; }}
     * {{ box-sizing: border-box; }}
     body {{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }}
-    .wrap {{ max-width: 980px; margin: 0 auto; padding: 32px 20px; }}
-    .hero {{ background: linear-gradient(135deg, #1e293b, #0f172a); border:1px solid #334155; border-radius:18px; padding:28px; display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }}
+    .wrap {{ max-width: 1060px; margin: 0 auto; padding: 28px 18px 60px; }}
+    .hero {{ background: linear-gradient(135deg, #1e293b, #0f172a); border:1px solid var(--border); border-radius:18px; padding:26px; display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }}
     h1 {{ margin:0 0 8px; font-size:28px; }}
-    .desc {{ color:var(--muted); margin:0 0 18px; }}
-    .btn {{ display:inline-block; background:var(--accent); color:#0f172a; font-weight:700; text-decoration:none; padding:12px 20px; border-radius:10px; }}
-    .repo-url {{ margin-top:14px; font-family:monospace; font-size:13px; background:#020617; padding:10px 12px; border-radius:8px; word-break:break-all; color:#cbd5e1; }}
-    .qr {{ width:160px; height:160px; background:#fff; padding:8px; border-radius:12px; }}
-    .grid {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap:16px; margin-top:28px; }}
-    .card {{ background:var(--card); border:1px solid #334155; border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px; }}
+    .desc {{ color:var(--muted); margin:0 0 16px; }}
+    .actions {{ display:flex; gap:10px; flex-wrap:wrap; }}
+    .btn {{ display:inline-block; background:var(--accent); color:#0b1120; font-weight:700; text-decoration:none; padding:11px 18px; border-radius:10px; font-size:14px; }}
+    .btn-ok {{ background:var(--ok); color:#052e16; }}
+    .repo-url {{ margin-top:14px; font-family:monospace; font-size:12px; background:#020617; padding:10px 12px; border-radius:8px; word-break:break-all; color:#cbd5e1; direction:ltr; text-align:left; }}
+    .qr {{ width:165px; height:165px; background:#fff; padding:8px; border-radius:12px; }}
+    .steps {{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:18px; }}
+    .step {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; font-size:14px; }}
+    .step strong {{ color:var(--accent); display:block; margin-bottom:4px; }}
+    .step-link {{ color:var(--ok); font-weight:700; text-decoration:none; }}
+    .toolbar {{ margin-top:26px; display:flex; flex-direction:column; gap:12px; }}
+    .search {{ width:100%; background:#020617; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:11px 14px; font-size:15px; }}
+    .pills {{ display:flex; gap:8px; flex-wrap:wrap; }}
+    .pill {{ background:var(--panel); color:var(--muted); border:1px solid var(--border); padding:6px 13px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:600; }}
+    .pill.active {{ background:var(--accent); color:#0b1120; border-color:var(--accent); }}
+    .grid {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap:14px; margin-top:18px; }}
+    .card {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px; }}
+    .card.hidden {{ display:none; }}
     .card-head {{ display:flex; align-items:center; gap:12px; }}
-    .app-icon {{ width:48px; height:48px; border-radius:12px; object-fit:contain; background:#0f172a; }}
-    .app-icon.placeholder {{ display:flex; align-items:center; justify-content:center; font-size:24px; }}
-    .app-name {{ font-weight:700; font-size:16px; }}
-    .app-meta {{ font-size:12px; color:var(--muted); direction:ltr; text-align:right; }}
-    .app-summary {{ margin:0; font-size:14px; color:#cbd5e1; flex:1; }}
-    .dl-btn {{ align-self:flex-start; font-size:13px; color:var(--accent); text-decoration:none; border:1px solid #334155; padding:6px 12px; border-radius:8px; }}
+    .app-icon {{ width:46px; height:46px; border-radius:12px; object-fit:contain; background:#0f172a; flex-shrink:0; }}
+    .app-icon.placeholder {{ display:flex; align-items:center; justify-content:center; font-size:22px; }}
+    .app-name {{ font-weight:700; font-size:15px; }}
+    .app-meta {{ font-size:11px; color:var(--muted); direction:ltr; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+    .cat-row {{ display:flex; gap:5px; flex-wrap:wrap; }}
+    .cat-tag {{ font-size:11px; background:#0f172a; color:#94a3b8; border:1px solid #334155; padding:1px 7px; border-radius:999px; }}
+    .app-summary {{ margin:0; font-size:13px; color:#cbd5e1; flex:1; }}
+    .dl-btn {{ align-self:flex-start; font-size:12px; color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:6px 11px; border-radius:8px; }}
+    footer {{ margin-top:40px; text-align:center; color:var(--muted); font-size:12px; }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="hero">
       <div style="flex:1; min-width:260px;">
-        <h1>{html.escape(repo_name)}</h1>
+        <h1>🛡️ {html.escape(repo_name)}</h1>
         <p class="desc">{html.escape(repo_desc)}</p>
-        <a class="btn" href="{html.escape(fdroid_link)}">➕ הוסף את החנות ל-F-Droid</a>
+        <div class="actions">
+          <a class="btn" href="{html.escape(fdroid_link)}">➕ הוסף את החנות ל-F-Droid / Droid-ify</a>
+          {f'<a class="btn btn-ok" href="fdroid/repo/{html.escape(droidify_apk)}">⬇️ הורד חנות Droid-ify</a>' if droidify_apk else ''}
+        </div>
         <div class="repo-url">
-          <div><strong>כתובת המאגר:</strong> {html.escape(repo_url)}</div>
-          {f'<div style="margin-top:6px;"><strong>Fingerprint:</strong> {html.escape(fingerprint)}</div>' if fingerprint else ''}
+          <div><strong>Repo URL:</strong> {html.escape(repo_url)}</div>
+          {f'<div style="margin-top:4px;"><strong>Fingerprint:</strong> {html.escape(fingerprint)}</div>' if fingerprint else ''}
         </div>
       </div>
       {qr_img}
     </div>
-    <h2 style="margin-top:32px;">אפליקציות בחנות ({len(apps_list)})</h2>
-    <div class="grid">
+
+    <div class="steps">
+      <div class="step"><strong>שלב 1 — מתקינים את החנות</strong>{droidify_step}</div>
+      <div class="step"><strong>שלב 2 — מוסיפים את המאגר</strong>לוחצים למעלה על "הוסף את החנות" או סורקים את קוד ה-QR</div>
+      <div class="step"><strong>שלב 3 — מתקינים ומתעדכנים</strong>בוחרים אפליקציות מהחנות והן מתעדכנות אוטומטית</div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchBox" class="search" type="search" placeholder="🔍 חפש אפליקציה (למשל: סידור, אוצריא, מקלדת, מפות)..." oninput="applyFilters()">
+      <div class="pills">{cat_pills}</div>
+    </div>
+
+    <div class="grid" id="appsGrid">
       {''.join(apps_cards) or '<p style="color:var(--muted);">אין עדיין אפליקציות במאגר.</p>'}
     </div>
+
+    <footer>
+      {len(apps_list)} אפליקציות · נפח מאגר: {total_mb:.1f} MB · עודכן לאחרונה: {built_at}
+    </footer>
   </div>
+  <script>
+    let activeCat = '';
+    function filterCat(cat, btn) {{
+      activeCat = cat;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }}
+    function applyFilters() {{
+      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      document.querySelectorAll('#appsGrid .card').forEach(card => {{
+        const cats = (card.dataset.cats || '').split('|');
+        const txt = card.dataset.search || '';
+        const matchCat = !activeCat || cats.includes(activeCat);
+        const matchQ = !q || txt.includes(q);
+        card.classList.toggle('hidden', !(matchCat && matchQ));
+      }});
+    }}
+  </script>
 </body>
 </html>
 """
     (public_dir / "index.html").write_text(page, encoding="utf-8")
+
+    # Write stats.json for the Admin UI storage meter & health checks
+    stats = {
+        "app_count": len(apps_list),
+        "total_mb": round(total_mb, 1),
+        "built_at": built_at,
+        "repo_url": repo_url,
+        "errors": errors,
+    }
+    (public_dir / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def main():
@@ -388,8 +484,9 @@ def main():
     ks_path, ks_pass, key_pass, key_alias = setup_keystore(WORK_DIR)
     fingerprint = get_cert_fingerprint(ks_path, ks_pass, key_alias)
 
+    effective_repo_url = (os.environ.get("REPO_URL_OVERRIDE") or repo_cfg["repo_url"]).rstrip("/")
     fdroid_cfg = {
-        "repo_url": repo_cfg["repo_url"].rstrip("/"),
+        "repo_url": effective_repo_url,
         "repo_name": repo_cfg.get("name") or "Filtered App Store",
         "repo_description": repo_cfg.get("description") or "Filtered F-Droid Repository",
         "keystore": str(ks_path.name),
@@ -481,9 +578,11 @@ def main():
     shutil.copytree(repo_dir, PUBLIC_DIR / "fdroid" / "repo")
     # Also create .nojekyll so GitHub Pages serves everything raw
     (PUBLIC_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    write_landing_page(PUBLIC_DIR, repo_cfg, fingerprint, final_idx)
+    total_bytes = sum(p.stat().st_size for p in (PUBLIC_DIR / "fdroid" / "repo").rglob("*") if p.is_file())
+    total_mb = total_bytes / (1024 * 1024)
+    write_landing_page(PUBLIC_DIR, repo_cfg, fingerprint, final_idx, total_mb, errors)
 
-    print(f"\nDone! Built F-Droid repo with {len(final_idx.get('apps', []))} apps into {PUBLIC_DIR}")
+    print(f"\nDone! Built F-Droid repo with {len(final_idx.get('apps', []))} apps ({total_mb:.1f} MB) into {PUBLIC_DIR}")
     if errors:
         print("\nWarnings/Errors during fetch:")
         for err in errors:

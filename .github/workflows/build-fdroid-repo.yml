@@ -30,6 +30,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Optional Mirror main branch to GitLab (for GitLab Pages)
+        if: ${{ secrets.GITLAB_PUSH_URL != '' }}
+        env:
+          GITLAB_PUSH_URL: ${{ secrets.GITLAB_PUSH_URL }}
+        run: |
+          git push --force "$GITLAB_PUSH_URL" HEAD:refs/heads/main
 
       - name: Install F-Droid server and tools
         run: |

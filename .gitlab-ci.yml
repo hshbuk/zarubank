@@ -1,0 +1,30 @@
+# GitLab CI/CD pipeline for hosting the Filtered F-Droid Repository on GitLab Pages (up to 10GB free, no credit card!)
+# Required CI/CD Variables in GitLab -> Settings -> CI/CD -> Variables (Masked & Protected):
+#   FDROID_KEYSTORE_B64, FDROID_KEYSTORE_PASS, FDROID_KEY_PASS, FDROID_KEY_ALIAS
+# Optional:
+#   GITHUB_TOKEN (to avoid GitHub API rate limits & download private custom APKs)
+
+image: debian:bookworm-slim
+
+pages:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  before_script:
+    - apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+        ca-certificates
+        fdroidserver
+        apksigner
+        openjdk-17-jre-headless
+        python3
+        python3-requests
+        python3-yaml
+        python3-pil
+  script:
+    - export REPO_URL_OVERRIDE="${CI_PAGES_URL%/}/fdroid/repo"
+    - python3 scripts/build_repo.py
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
