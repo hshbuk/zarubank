@@ -349,6 +349,72 @@
       "summary": "מנהל סיסמאות מוצפן אופליין (פורמט KeePass)",
       "description": "שמירת סיסמאות מאובטחת מקומית על המכשיר ללא תלות בענן.",
       "categories": ["אבטחה"]
+    },
+    {
+      "id": "otzaria",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "Otzaria/otzaria",
+      "asset_regex": "^app-release\\.apk$",
+      "name": "אוצריא (Otzaria)",
+      "summary": "ספריית קודש ענקית אופליין: תנ\"ך, ש\"ס, מפרשים, הלכה ומנוע חיפוש",
+      "description": "האפליקציה המובילה בקוד פתוח לספריית התורה — גמרא, משנה, רמב\"ם, שולחן ערוך, תנ\"ך ומאגרי ספריא ואוצריא בחיפוש מהיר ואופליין.",
+      "categories": ["קודש ותורה", "מומלץ"]
+    },
+    {
+      "id": "zmaneh_yosef",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "Zemaneh-Yosef/RabbiOvadiahYosefCalendarAndroidApp",
+      "asset_regex": "^app-release\\.apk$",
+      "name": "זמני יוסף (סידור, זמנים ולוח עברי)",
+      "summary": "סידור תפילה, זמני היום, לוח עברי, ברכות, תהילים ומצפן ירושלים",
+      "description": "אפליקציית קודש מקיפה בקוד פתוח הכוללת סידור מלא, זמני היום (בשיטת מרן הרב עובדיה יוסף ושיטות נוספות), לוח עברי, לימוד יומי ומצפן לירושלים.",
+      "categories": ["קודש ותורה", "תפילה וזמנים", "מומלץ"]
+    },
+    {
+      "id": "hebrew_calendar",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "com.hebrewcal",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "Hebrew Calendar (לוח עברי)",
+      "summary": "תאריך עברי, חגים, פרשת שבוע, זמני היום וספירת העומר",
+      "description": "לוח עברי נקי בקוד פתוח עם תצוגת תאריך עברי, זמנים וספירת העומר גם במסך הנעילה ובווידג'ט.",
+      "categories": ["קודש ותורה", "תפילה וזמנים"]
+    },
+    {
+      "id": "halachic_times",
+      "source": "fdroid",
+      "enabled": true,
+      "package_name": "net.sf.times",
+      "fdroid_repo_url": "https://f-droid.org/repo",
+      "name": "זמנים (Halachic Times)",
+      "summary": "זמני תפילה והלכה מדויקים + מצפן לירושלים (קל ומהיר)",
+      "description": "אפליקציה ותיקה וקלה מאוד בקוד פתוח לחישוב זמני היום, כניסת ויציאת שבת ומצפן תפילה לירושלים.",
+      "categories": ["קודש ותורה", "תפילה וזמנים"]
+    },
+    {
+      "id": "shul_widget",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "Shalom-Karr/Shul-Widget-Published-App",
+      "asset_regex": "shul-widget-v[0-9.]+-arm64-v8a\\.apk$",
+      "name": "Shul Widget",
+      "summary": "ווידג'ט למסך הבית לזמני תפילות ומניינים של בית הכנסת",
+      "description": "הצגת זמני מניינים ולוח בית כנסת ישירות על מסך הבית בקוד פתוח.",
+      "categories": ["קודש ותורה", "תפילה וזמנים"]
+    },
+    {
+      "id": "betamidrash",
+      "source": "github",
+      "enabled": true,
+      "github_repo": "Sefaria/BetaMidrash",
+      "asset_regex": ".*\\.apk$",
+      "name": "BetaMidrash (ספריא)",
+      "summary": "קריאת ספרי קודש ומקורות תורניים ממאגר ספריא",
+      "description": "אפליקציית קוד פתוח קלה לקריאת תנ\"ך, משנה, תלמוד ומפרשים מבית ספריא.",
+      "categories": ["קודש ותורה"]
     }
   ]
 }
